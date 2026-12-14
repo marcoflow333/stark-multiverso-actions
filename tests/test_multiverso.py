@@ -4,6 +4,7 @@ from multiverso import (
     contar_heroes,
     agregar_heroe,
     existe_heroe,
+    transferir_heroe,
     universos
 )
 
@@ -16,8 +17,15 @@ class TestMultiverso(unittest.TestCase):
         universos.update({
             "Tierra-616": ["Iron Man", "Thor", "Hulk"],
             "Tierra-838": ["Doctor Strange", "Capitana Marvel"],
-            "Tierra-199999": ["Spider-Man", "Ant-Man"]
-        })
+            "Tierra-199999": ["Spider-Man", "Ant-Man"],
+            "Tierra-120703": ["Spider-Man", "Gwen Stacy"]
+      })
+
+    def test_universo_spiderman(self):
+        self.assertEqual(
+            contar_heroes("Tierra-120703"), 2
+        )
+
 
     def test_contar_heroes(self):
         self.assertEqual(
@@ -48,6 +56,31 @@ class TestMultiverso(unittest.TestCase):
         self.assertEqual(
             obtener_heroes("Tierra-999"), []
         )
+
+    def test_transferir_heroe_correctamente(self):
+        resultado = transferir_heroe(
+            "Tierra-616", "Tierra-838", "Thor"
+        )
+
+        self.assertTrue(resultado)
+        self.assertNotIn("Thor", obtener_heroes("Tierra-616"))
+        self.assertIn("Thor", obtener_heroes("Tierra-838"))
+
+    def test_transferir_heroe_mismo_universo(self):
+        resultado = transferir_heroe(
+            "Tierra-616", "Tierra-616", "Thor"
+        )
+
+        self.assertFalse(resultado)
+        self.assertIn("Thor", obtener_heroes("Tierra-616"))
+
+    def test_transferir_heroe_inexistente(self):
+        resultado = transferir_heroe(
+            "Tierra-616", "Tierra-838", "Batman"
+        )
+
+        self.assertFalse(resultado)
+        self.assertNotIn("Batman", obtener_heroes("Tierra-838"))
 
 
 if __name__ == "__main__":
